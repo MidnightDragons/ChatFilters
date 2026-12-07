@@ -116,7 +116,7 @@ public final class ChatScripts {
 		List<Function> handlers = HANDLERS.get(origin);
 		if (handlers == null || handlers.isEmpty()) return new Result(message, false);
 
-		ScriptEvent event = new ScriptEvent(origin, message, sender);
+		ScriptEvent event = new ScriptEvent(origin, message, sender, ChatFilter.currentEntity());
 		List<Function> broken = null;
 
 		Context cx = FACTORY.enterContext();

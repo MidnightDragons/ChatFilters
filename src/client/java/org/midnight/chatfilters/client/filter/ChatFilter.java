@@ -26,9 +26,14 @@ public final class ChatFilter {
 	private record PlayerSpan(int start, int end, Style style) {}
 
 	public static final Set<String> TEST_PLAYERS = new LinkedHashSet<>();
-	private record CacheKey(Component message, Origin origin) {}
+	private record CacheKey(Component message, Origin origin, String entity) {}
+	private static String currentEntity = "";
 	private static final Map<CacheKey, Component> CACHE = new HashMap<>();
 	private static long cacheStamp;
+
+	public static String currentEntity() {
+		return currentEntity;
+	}
 
 	public static String escaped(String s) {
 		StringBuilder sb = new StringBuilder();
@@ -53,14 +58,18 @@ public final class ChatFilter {
 		if (text == null) return null;
 
 		ModConfig cfg = ModConfig.INSTANCE;
-		if (cfg != null && cfg.debug && !CACHE.containsKey(new CacheKey(text, Origin.NAMETAG))) {
+		if (cfg != null && cfg.debug && !CACHE.containsKey(new CacheKey(text, Origin.NAMETAG, entityType))) {
 			DebugLog.write("nametag", "(" + entityType + ") " + escaped(text.getString()));
 		}
 
-		return applyCached(text, Origin.NAMETAG);
+		return applyCached(text, Origin.NAMETAG, entityType);
 	}
 
 	public static Component applyCached(Component message, Origin origin) {
+		return applyCached(message, origin, "");
+	}
+
+	private static Component applyCached(Component message, Origin origin, String entity) {
 		if (message == null) return null;
 
 		long now = System.currentTimeMillis();
@@ -69,11 +78,18 @@ public final class ChatFilter {
 			cacheStamp = now;
 		}
 
-		CacheKey key = new CacheKey(message, origin);
+		CacheKey key = new CacheKey(message, origin, entity);
 		Component hit = CACHE.get(key);
 		if (hit != null) return hit;
 
-		Component result = apply(message, origin);
+		Component result;
+		currentEntity = entity;
+		try {
+			result = apply(message, origin);
+		} finally {
+			currentEntity = "";
+		}
+
 		CACHE.put(key, result);
 		return result;
 	}

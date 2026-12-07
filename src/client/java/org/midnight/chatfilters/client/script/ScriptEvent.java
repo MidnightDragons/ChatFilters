@@ -24,12 +24,14 @@ public final class ScriptEvent {
 	final Component sender;
 	Component current;
 	boolean stopped;
+	public final String entity;
 
-	ScriptEvent(ChatFilter.Origin origin, Component message, Component sender) {
+	ScriptEvent(ChatFilter.Origin origin, Component message, Component sender, String entity) {
 		this.origin = origin.name().toLowerCase();
 		this.current = message;
 		this.sender = sender;
 		this.text = message.getString();
+		this.entity = entity;
 	}
 
 	public boolean has(String regex) {

@@ -111,6 +111,6 @@ modrinth {
 	dependencies {
 		required.project "fabric-api"
 		optional.project "modmenu"
-		optional.project "yet_another_config_lib_v3"
+		optional.project "yacl"
 	}
 }
